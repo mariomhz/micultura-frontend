@@ -3,6 +3,7 @@
 import { useState, useRef, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import type { Event } from "@/types";
+import { formatEventDates } from "@/lib/eventDates";
 
 const noSubscription = () => () => {};
 
@@ -15,7 +16,7 @@ export default function ShareButtons({ event }: ShareButtonsProps) {
   const copiedRef = useRef<HTMLSpanElement>(null);
 
   const url  = typeof window !== "undefined" ? window.location.href : "";
-  const text = `${event.titulo} — ${event.fecha} en ${event.ubicacion}`;
+  const text = `${event.titulo} — ${formatEventDates(event)} en ${event.ubicacion}`;
 
   async function handleShare() {
     if (navigator.share) {

@@ -1,7 +1,7 @@
 // GET /api/categories
 
 import { apiFetchWithTimeout } from "@/lib/api";
-import { fallbackCategories } from "@/lib/fallbackData";
+import { categoriesOf, loadSavedCatalogue } from "@/lib/savedCatalogue";
 import type { Category } from "@/types";
 
 export const categoriesService = {
@@ -11,7 +11,7 @@ export const categoriesService = {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       return (await response.json()) as Category[];
     } catch {
-      return fallbackCategories();
+      return categoriesOf((await loadSavedCatalogue()) ?? []);
     }
   },
 };

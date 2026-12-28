@@ -67,6 +67,7 @@ src/
 ├── components/      # Reusable UI (events, calendar, map, layout, auth)
 ├── context/         # React context providers (auth, etc.)
 ├── hooks/           # useEvents, useCategories, etc. — talk to the API or mocks
+├── lib/savedCatalogue*   # Last real catalogue, served by /catalogo while the API sleeps
 ├── lib/             # apiFetch (with refresh-token rotation), accessToken helpers
 ├── middleware.ts    # Edge middleware: verifies JWT on /profile/** routes
 ├── mocks/           # Dev-only mock data (lazy-imported, excluded from prod)

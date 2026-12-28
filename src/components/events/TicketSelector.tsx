@@ -16,7 +16,8 @@ export default function TicketSelector({ event }: TicketSelectorProps) {
 
   const color  = getCategoryColor(event.categoria?.nombre);
   const isFree = event.precio === 0;
-  const total  = event.precio * quantity;
+  const unitPrice = event.precio;
+  const canChooseQuantity = !isFree && unitPrice !== null && !event.agotado;
 
   useEffect(() => {
     if (priceRef.current) {
@@ -61,13 +62,17 @@ export default function TicketSelector({ event }: TicketSelectorProps) {
         <div>
           <h3 className="font-heading text-base font-bold">Entradas</h3>
           <p className="text-xs text-neo-gray font-body">
-            {isFree ? "Evento gratuito" : `${event.precio}€ por entrada`}
+            {isFree
+              ? "Evento gratuito"
+              : unitPrice === null
+                ? "Precio en la web oficial"
+                : `${unitPrice}€ por entrada`}
           </p>
         </div>
       </div>
 
       {/* Quantity selector */}
-      {!isFree && (
+      {canChooseQuantity && (
         <div className="mb-5">
           <label className="text-sm font-bold font-body block mb-2">Cantidad</label>
           <div className="flex items-center gap-0">
@@ -95,14 +100,25 @@ export default function TicketSelector({ event }: TicketSelectorProps) {
 
       {/* Total */}
       <div className="flex items-center justify-between py-3 mb-5 border-t-2 border-b-2 border-neo-black/10">
-        <span className="font-body font-semibold text-sm">Total</span>
+        <span className="font-body font-semibold text-sm">{canChooseQuantity ? "Total" : "Precio"}</span>
         <span ref={priceRef} className="font-heading text-2xl font-bold">
-          {isFree ? "Gratis" : `${total.toFixed(2)}€`}
+          {isFree
+            ? "Gratis"
+            : unitPrice === null
+              ? "Consultar"
+              : `${(unitPrice * quantity).toFixed(2)}€`}
         </span>
       </div>
 
       {/* Buy button */}
-      {event.enlaceCompra ? (
+      {event.agotado ? (
+        <div className="neo-card bg-neo-cream p-4 text-center hover:transform-none hover:shadow-[var(--neo-shadow)]">
+          <p className="font-bold text-sm font-body">Entradas agotadas</p>
+          <p className="text-xs text-neo-gray mt-1 font-body">
+            Consulta la página oficial por si se liberan más
+          </p>
+        </div>
+      ) : event.enlaceCompra ? (
         <button
           onClick={handleBuy}
           className="neo-btn w-full py-3.5 text-base font-bold justify-center"
@@ -115,11 +131,11 @@ export default function TicketSelector({ event }: TicketSelectorProps) {
         </button>
       ) : (
         <div className="neo-card bg-neo-cream p-4 text-center hover:transform-none hover:shadow-[var(--neo-shadow)]">
-          <p className="font-bold text-sm font-body">{isFree ? "Entrada libre" : "Venta online no disponible"}</p>
+          <p className="font-bold text-sm font-body">{isFree ? "Entrada libre" : "Entradas e inscripción"}</p>
           <p className="text-xs text-neo-gray mt-1 font-body">
             {isFree
-              ? "No necesitas reservar, solo preséntate en el evento"
-              : "Consulta con el organizador cómo comprar tu entrada"}
+              ? "Consulta en la página oficial si hace falta reservar"
+              : "Consulta la página oficial del evento"}
           </p>
         </div>
       )}

@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { aiSearch, type AISearchResponse } from "@/services/ai-search.service";
+import { formatEventDates } from "@/lib/eventDates";
 
 interface Props {
   onClose: () => void;
 }
+
+const SHORT_DATE: Intl.DateTimeFormatOptions = {
+  weekday: "short",
+  day: "numeric",
+  month: "short",
+};
 
 const SUGGESTIONS = [
   "Algo gratis este fin de semana",
@@ -155,7 +162,7 @@ export default function AISearchSheet({ onClose }: Props) {
                     >
                       <div className="ai-sheet-result-meta">
                         <span className="ai-sheet-result-date">
-                          {formatDate(e.fecha)}
+                          {formatEventDates(e, SHORT_DATE).toUpperCase()}
                         </span>
                         {e.categoria?.nombre && (
                           <span className="ai-sheet-result-cat">
@@ -179,16 +186,4 @@ export default function AISearchSheet({ onClose }: Props) {
       </div>
     </div>
   );
-}
-
-function formatDate(iso: string): string {
-  const d = new Date(iso + "T00:00:00");
-  return d
-    .toLocaleDateString("es-ES", {
-      weekday: "short",
-      day: "numeric",
-      month: "short",
-    })
-    .toUpperCase()
-    .replace(/\./g, "");
 }

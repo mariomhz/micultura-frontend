@@ -2,6 +2,8 @@
 
 import { useMemo } from "react";
 import { useEvents } from "@/hooks/useEvents";
+import { toDate, toIsoDate } from "@/lib/eventDates";
+import type { Event } from "@/types";
 
 /**
  * Two infinite-scroll marquee rows that close out the hero:
@@ -23,6 +25,7 @@ const CATEGORIES = [
   "Cine",
   "Gastronomía",
   "Festival",
+  "Deporte",
 ];
 
 type MarqueeRowProps = {
@@ -76,14 +79,15 @@ function MarqueeRow({
   );
 }
 
-function formatEventLabel(titulo: string, fecha: string): string {
-  const date = new Date(fecha + "T00:00:00");
-  const short = date.toLocaleDateString("es-ES", {
+function formatEventLabel({ titulo, fecha, fechaFin }: Event): string {
+  // Already running: the day it ends is the useful one.
+  const running = !!fechaFin && fecha < toIsoDate(new Date());
+  const short = toDate(running ? fechaFin : fecha).toLocaleDateString("es-ES", {
     day: "numeric",
     month: "short",
   });
   // "27 may." → "27 MAY"
-  return `${titulo.toUpperCase()} — ${short.replace(".", "").toUpperCase()}`;
+  return `${titulo.toUpperCase()} — ${running ? "HASTA " : ""}${short.replace(".", "").toUpperCase()}`;
 }
 
 export default function HeroMarquee() {
@@ -95,7 +99,7 @@ export default function HeroMarquee() {
     }
     return events
       .slice(0, 14)
-      .map((e) => formatEventLabel(e.titulo, e.fecha));
+      .map((e) => formatEventLabel(e));
   }, [events, loading]);
 
   const categoryLabels = useMemo(

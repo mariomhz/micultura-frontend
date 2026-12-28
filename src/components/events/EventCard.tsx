@@ -3,15 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Event } from "@/types";
-
-function formatDate(fecha: string): string {
-  const d = new Date(fecha + "T00:00:00");
-  return d.toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
+import { formatPrice } from "@/lib/categoryColors";
+import { formatEventDates } from "@/lib/eventDates";
 
 const CATEGORY_COLORS: Record<number, string> = {
   1: "bg-neo-purple text-white",
@@ -79,7 +72,7 @@ export function EventCard({ event }: EventCardProps) {
         {/* Date */}
         <p className="text-sm font-bold text-neo-black flex items-center gap-1">
           <span aria-hidden>📅</span>
-          {formatDate(event.fecha)}{event.hora && ` · ${event.hora}`}
+          {formatEventDates(event)}{event.hora && ` · ${event.hora}`}
         </p>
 
         {/* Location */}
@@ -101,7 +94,7 @@ export function EventCard({ event }: EventCardProps) {
               color: event.precio === 0 ? "var(--neo-black)" : "white",
             }}
           >
-            {event.precio === 0 ? "Gratis" : `${event.precio} €`}
+            {event.agotado ? "Agotado" : formatPrice(event.precio)}
           </span>
           <span className="text-sm font-black text-neo-black group-hover:translate-x-1 transition-transform inline-block">
             Ver más →

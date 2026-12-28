@@ -4,16 +4,17 @@ import L from "leaflet";
 import { Marker, Popup } from "react-leaflet";
 import type { Event } from "@/types";
 import { getCategoryColor } from "@/lib/categoryColors";
-import EventPopup from "./EventPopup";
+import EventPopup, { VenuePopup } from "./EventPopup";
 
-function createNeoIcon(event: Event) {
-  const color = getCategoryColor(event.categoria?.nombre);
-  const emoji = event.categoria?.icono ?? "📍";
+function createNeoIcon(events: Event[]) {
+  const [first] = events;
+  const color = getCategoryColor(first.categoria?.nombre);
+  const label = events.length > 1 ? events.length : (first.categoria?.icono ?? "📍");
   return L.divIcon({
     className: "",
     html: `
       <div class="neo-marker" style="--marker-color: ${color}">
-        <div class="neo-marker-inner">${emoji}</div>
+        <div class="neo-marker-inner">${label}</div>
       </div>
     `,
     iconSize: [36, 44],
@@ -23,20 +24,21 @@ function createNeoIcon(event: Event) {
 }
 
 interface EventMarkerProps {
-  event: Event;
+  position: [number, number];
+  /** Every event at this place, soonest first. */
+  events: Event[];
 }
 
-export default function EventMarker({ event }: EventMarkerProps) {
-  // Caller (EventMap) filters out events with null coords before rendering.
-  if (event.latitud == null || event.longitud == null) return null;
-
+export default function EventMarker({ position, events }: EventMarkerProps) {
   return (
     <Marker
-      position={[event.latitud, event.longitud]}
-      icon={createNeoIcon(event)}
+      position={position}
+      icon={createNeoIcon(events)}
+      // EventMap reads the leading number to label clusters.
+      title={events.length > 1 ? `${events.length} eventos` : `1 evento: ${events[0].titulo}`}
     >
       <Popup>
-        <EventPopup event={event} />
+        {events.length > 1 ? <VenuePopup events={events} /> : <EventPopup event={events[0]} />}
       </Popup>
     </Marker>
   );

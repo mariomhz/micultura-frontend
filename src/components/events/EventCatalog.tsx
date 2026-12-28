@@ -2,25 +2,14 @@
 
 import { useState, useMemo } from "react";
 import { useEvents } from "@/hooks/useEvents";
-import type { EventsParams } from "@/services/events.service";
 import { useCategories } from "@/hooks/useCategories";
 import { useDebounce } from "@/hooks/useDebounce";
 import { CategoryFilter } from "./CategoryFilter";
 import { SearchBar } from "./SearchBar";
-import { FilterPanel, type FilterState, type PriceRange } from "./FilterPanel";
+import { FilterPanel, type FilterState } from "./FilterPanel";
 import { EventGrid } from "./EventGrid";
 
 const EMPTY_FILTERS: FilterState = { priceRange: null, dateFrom: "", dateTo: "" };
-
-/** Translate the UI price-range pill to backend precioMin / precioMax */
-function priceRangeToMinMax(range: PriceRange): Pick<EventsParams, "precioMin" | "precioMax"> {
-  if (!range)          return {};
-  if (range === "free")  return { precioMax: 0 };
-  if (range === "0-10")  return { precioMin: 0.01, precioMax: 10 };
-  if (range === "10-20") return { precioMin: 10.01, precioMax: 20 };
-  if (range === "20+")   return { precioMin: 20.01 };
-  return {};
-}
 
 export function EventCatalog() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
@@ -29,18 +18,12 @@ export function EventCatalog() {
 
   const debouncedSearch = useDebounce(searchInput, 300);
 
-  const priceParams = useMemo(
-    () => priceRangeToMinMax(filters.priceRange),
-    [filters.priceRange]
-  );
-
   const { events, loading: eventsLoading, error, usingMock } = useEvents({
     category:    selectedCategory ?? undefined,
     search:      debouncedSearch.trim() || undefined,
     fechaDesde:  filters.dateFrom || undefined,
     fechaHasta:  filters.dateTo   || undefined,
-    precioMin:   priceParams.precioMin,
-    precioMax:   priceParams.precioMax,
+    precioMax:   filters.priceRange === "free" ? 0 : undefined,
     // There is no pager, so ask for the backend maximum instead of its default 20.
     size:        100,
   });
@@ -75,8 +58,8 @@ export function EventCatalog() {
 
   return (
     <div>
-      {/* Offline snapshot notice */}
-      {usingMock && !eventsLoading && (
+      {/* Sleeping server notice */}
+      {usingMock && (
         <div
           className="mb-6 px-4 py-3 flex items-center gap-3 bg-neo-yellow font-bold text-neo-black text-sm"
           style={{ border: "2px solid var(--neo-black)", boxShadow: "3px 3px 0 var(--neo-black)" }}
@@ -84,7 +67,10 @@ export function EventCatalog() {
         >
           <span className="text-lg">📡</span>
           <span>
-            El servidor está despertando. Mientras tanto ves el catálogo guardado.
+            El servidor está despertando.{" "}
+            {eventsLoading
+              ? "Los eventos aparecerán solos en un par de minutos."
+              : "Mientras tanto ves el catálogo guardado."}
           </span>
         </div>
       )}

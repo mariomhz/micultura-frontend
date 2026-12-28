@@ -26,9 +26,11 @@ interface LoadedEvents {
   events: Event[];
   error: string | null;
   usingMock: boolean;
+  /** The server is asleep and there is no saved catalogue to show. */
+  waking: boolean;
 }
 
-const NOT_LOADED: LoadedEvents = { key: null, events: [], error: null, usingMock: false };
+const NOT_LOADED: LoadedEvents = { key: null, events: [], error: null, usingMock: false, waking: false };
 
 export function useEvents(params: EventsParams = {}): UseEventsResult {
   const [result, setResult] = useState<LoadedEvents>(NOT_LOADED);
@@ -50,7 +52,16 @@ export function useEvents(params: EventsParams = {}): UseEventsResult {
           const fromSnapshot = data.fromSnapshot === true;
           // Later snapshot results are identical; don't re-render for them.
           if (!fromSnapshot || attempt === 0) {
-            setResult({ key, events: data.content ?? [], error: null, usingMock: fromSnapshot });
+            setResult({
+              key,
+              events: data.content ?? [],
+              error: null,
+              usingMock: fromSnapshot,
+              waking: data.unavailable === true,
+            });
+          }
+          if (data.unavailable && attempt === MAX_RETRIES) {
+            throw new Error("El servidor no responde. Vuelve a intentarlo más tarde.");
           }
           if (fromSnapshot && attempt < MAX_RETRIES) {
             retryTimer = setTimeout(() => load(attempt + 1), RETRY_DELAY_MS);
@@ -60,7 +71,7 @@ export function useEvents(params: EventsParams = {}): UseEventsResult {
           if (cancelled) return;
           const error =
             err instanceof Error ? err.message : "Error al cargar los eventos";
-          setResult({ key, events: [], error, usingMock: false });
+          setResult({ key, events: [], error, usingMock: false, waking: false });
         });
     };
     load(0);
@@ -79,11 +90,12 @@ export function useEvents(params: EventsParams = {}): UseEventsResult {
     return { events, loading: false, error: null, usingMock: true };
   }
 
-  const loading = result.key !== key;
+  const current = result.key === key;
+  const loading = !current || result.waking;
   return {
     events: result.events,
     loading,
     error: loading ? null : result.error,
-    usingMock: !loading && result.usingMock,
+    usingMock: current && result.usingMock,
   };
 }

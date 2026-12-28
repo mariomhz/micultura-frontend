@@ -6,7 +6,7 @@
 // DELETE /api/events/{id}     (admin)
 
 import { apiFetch, apiFetchWithTimeout } from "@/lib/api";
-import { fallbackEvents } from "@/lib/fallbackData";
+import { filterCatalogue, loadSavedCatalogue, refreshSavedCatalogue } from "@/lib/savedCatalogue";
 import type { Event, PaginatedResponse } from "@/types";
 
 export type CreateEventPayload = Omit<Event, "id" | "categoria">;
@@ -25,8 +25,19 @@ export interface EventsParams {
 }
 
 export interface EventsPage extends PaginatedResponse<Event> {
-  /** True when the API was unreachable and this is the bundled snapshot. */
+  /** True when the API was unreachable and this is the saved catalogue. */
   fromSnapshot?: boolean;
+  /** True when the API was unreachable and nothing has been saved yet. */
+  unavailable?: boolean;
+}
+
+async function savedPage(params: EventsParams): Promise<EventsPage> {
+  const saved = await loadSavedCatalogue();
+  return {
+    ...filterCatalogue(saved ?? [], params),
+    fromSnapshot: true,
+    unavailable: saved === null,
+  };
 }
 
 async function jsonOrThrow<T>(response: Response): Promise<T> {
@@ -53,12 +64,14 @@ export const eventsService = {
       response = await apiFetchWithTimeout(`/api/events${query ? `?${query}` : ""}`);
     } catch {
       // Network error or timeout: the server is down or still waking up.
-      return { ...fallbackEvents(params), fromSnapshot: true };
+      return savedPage(params);
     }
     if (response.status >= 500) {
-      return { ...fallbackEvents(params), fromSnapshot: true };
+      return savedPage(params);
     }
-    return jsonOrThrow<PaginatedResponse<Event>>(response);
+    const live = await jsonOrThrow<PaginatedResponse<Event>>(response);
+    refreshSavedCatalogue();
+    return live;
   },
 
   getById: async (id: number): Promise<Event> =>

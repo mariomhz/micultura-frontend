@@ -9,6 +9,7 @@ const COLORS: Record<string, string> = {
   "Festival":    "#d97706",
   "Cine":        "#1d4ed8",
   "Gastronomía": "#065f46",
+  "Deporte":     "#0369a1",
   "Danza":       "#0891b2",
   "Literatura":  "#4f46e5",
 };
@@ -18,6 +19,7 @@ export function getCategoryColor(nombre?: string): string {
 }
 
 /** Converts numeric price to display string. */
-export function formatPrice(precio: number): string {
+export function formatPrice(precio: number | null): string {
+  if (precio === null) return "Consultar precio";
   return precio === 0 ? "Gratis" : `${precio}€`;
 }

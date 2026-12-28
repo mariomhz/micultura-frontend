@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import gsap from "gsap";
 import type { Event } from "@/types";
 import { getCategoryColor, formatPrice } from "@/lib/categoryColors";
-import { isSnapshotId } from "@/lib/fallbackData";
+import { formatEventDates } from "@/lib/eventDates";
 import TicketSelector from "./TicketSelector";
 import ShareButtons from "./ShareButtons";
 import SaveEventButton from "./SaveEventButton";
@@ -35,11 +35,15 @@ export default function EventDetail({ event }: EventDetailProps) {
   const color    = getCategoryColor(event.categoria?.nombre);
   const emoji    = event.categoria?.icono ?? "📍";
   const isFree   = event.precio === 0;
-  const price    = formatPrice(event.precio);
+  const price    = event.agotado ? "Agotado" : formatPrice(event.precio);
+  // Exhibitions have no start time; opening hours are on the official page.
+  const hora     = event.hora ?? (event.fechaFin ? "Consultar horario" : "Hora por confirmar");
 
-  const dateFormatted = new Date(event.fecha + "T00:00:00").toLocaleDateString(
-    "es-ES",
-    { weekday: "long", day: "numeric", month: "long", year: "numeric" }
+  const dateFormatted = formatEventDates(
+    event,
+    event.fechaFin
+      ? { day: "numeric", month: "long", year: "numeric" }
+      : { weekday: "long", day: "numeric", month: "long", year: "numeric" }
   );
 
   useEffect(() => {
@@ -163,7 +167,7 @@ export default function EventDetail({ event }: EventDetailProps) {
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              {event.hora ?? "Hora por confirmar"}
+              {hora}
             </span>
             <span className="flex items-center gap-1.5">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -183,8 +187,7 @@ export default function EventDetail({ event }: EventDetailProps) {
             >
               {price}
             </span>
-            {/* Snapshot events do not exist in the database, so they cannot be saved */}
-            {!isSnapshotId(event.id) && <SaveEventButton eventoId={event.id} />}
+            <SaveEventButton eventoId={event.id} />
           </div>
         </div>
       </div>
@@ -200,6 +203,22 @@ export default function EventDetail({ event }: EventDetailProps) {
               <p className="font-body text-base leading-relaxed text-foreground/80">
                 {event.descripcion}
               </p>
+              {event.enlaceInfo && (
+                <p className="font-body text-sm mt-4">
+                  <a
+                    href={event.enlaceInfo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold underline hover:opacity-70"
+                    style={{ color }}
+                  >
+                    Ver la página oficial del evento
+                  </a>
+                  <span className="block text-xs text-neo-gray mt-1">
+                    Fuente: {event.fuente}. Confirma allí la información antes de ir. Imagen ilustrativa.
+                  </span>
+                </p>
+              )}
             </div>
 
             {/* Date & Time */}
@@ -221,7 +240,7 @@ export default function EventDetail({ event }: EventDetailProps) {
                 </div>
                 <div>
                   <p className="font-body font-semibold capitalize">{dateFormatted}</p>
-                  <p className="font-body text-sm text-neo-gray mt-1">{event.hora}</p>
+                  <p className="font-body text-sm text-neo-gray mt-1">{hora}</p>
                 </div>
               </div>
             </div>

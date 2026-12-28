@@ -9,6 +9,7 @@ import {
   unsaveEvent,
 } from "@/services/users";
 import { getCategoryColor, formatPrice } from "@/lib/categoryColors";
+import { formatEventDates } from "@/lib/eventDates";
 
 export default function SavedEventsList() {
   const [events, setEvents] = useState<Event[] | null>(null);
@@ -74,10 +75,7 @@ export default function SavedEventsList() {
     <ul className="space-y-3">
       {events.map((event) => {
         const color = getCategoryColor(event.categoria?.nombre);
-        const date = new Date(event.fecha + "T00:00:00").toLocaleDateString(
-          "es-ES",
-          { day: "numeric", month: "short", year: "numeric" }
-        );
+        const date = formatEventDates(event);
         return (
           <li key={event.id}>
             <div className="neo-card p-4 hover:transform-none hover:shadow-[var(--neo-shadow)] flex items-stretch gap-3">

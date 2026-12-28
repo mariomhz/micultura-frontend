@@ -3,7 +3,8 @@
 import { useState } from "react";
 
 /* ── Types ── */
-export type PriceRange = "free" | "0-10" | "10-20" | "20+" | null;
+/** Venues rarely publish prices, so ranges would hide almost everything. */
+export type PriceRange = "free" | null;
 
 export interface FilterState {
   priceRange: PriceRange;
@@ -21,9 +22,6 @@ interface FilterPanelProps {
 /* ── Price chip definitions ── */
 const PRICE_OPTIONS: { value: PriceRange; label: string; bg: string; color: string }[] = [
   { value: "free",  label: "🎟️ Gratis",  bg: "var(--neo-yellow)",      color: "var(--neo-black)" },
-  { value: "0-10",  label: "0 – 10 €",  bg: "var(--neo-gold-light)",   color: "var(--neo-black)" },
-  { value: "10-20", label: "10 – 20 €", bg: "var(--neo-lilac)",        color: "var(--neo-black)" },
-  { value: "20+",   label: "20 € +",    bg: "var(--neo-purple)",       color: "white"             },
 ];
 
 /* ── Component ── */

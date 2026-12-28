@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEvents } from "@/hooks/useEvents";
 import { getCategoryColor, formatPrice } from "@/lib/categoryColors";
+import { formatEventDates } from "@/lib/eventDates";
 
 export default function FeaturedEvents() {
   const { events, loading } = useEvents();
@@ -29,10 +30,7 @@ export default function FeaturedEvents() {
       {featured.map((event) => {
         const color = getCategoryColor(event.categoria?.nombre);
         const emoji = event.categoria?.icono ?? "📍";
-        const dateFormatted = new Date(event.fecha + "T00:00:00").toLocaleDateString(
-          "es-ES",
-          { day: "numeric", month: "short" }
-        );
+        const dateFormatted = formatEventDates(event, { day: "numeric", month: "short" });
 
         return (
           <Link
@@ -69,7 +67,7 @@ export default function FeaturedEvents() {
                   {dateFormatted}
                 </span>
                 <span className="neo-tag bg-neo-yellow text-neo-black text-[10px]">
-                  {formatPrice(event.precio)}
+                  {event.agotado ? "Agotado" : formatPrice(event.precio)}
                 </span>
               </div>
 

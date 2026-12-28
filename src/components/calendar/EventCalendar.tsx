@@ -9,6 +9,7 @@ import type { EventClickArg } from "@fullcalendar/core";
 import { useRouter } from "next/navigation";
 import { useEvents } from "@/hooks/useEvents";
 import { getCategoryColor } from "@/lib/categoryColors";
+import { dayAfter, isOnDay, lastDay } from "@/lib/eventDates";
 import type { Event } from "@/types";
 import EventListPanel from "./EventListPanel";
 
@@ -23,7 +24,9 @@ export default function EventCalendar() {
   const fcEvents = events.map((e) => ({
     id: String(e.id),
     title: e.titulo,
-    date: e.fecha,
+    start: e.fecha,
+    end: dayAfter(lastDay(e)),
+    allDay: true,
     backgroundColor: getCategoryColor(e.categoria?.nombre),
     borderColor: "#1a1a1a",
     textColor: "#fff",
@@ -32,7 +35,7 @@ export default function EventCalendar() {
   function handleDateClick(info: DateClickArg) {
     const dateStr = info.dateStr;
     setSelectedDate(dateStr);
-    setPanelEvents(events.filter((e) => e.fecha === dateStr));
+    setPanelEvents(events.filter((e) => isOnDay(e, dateStr)));
   }
 
   function handleEventClick(info: EventClickArg) {

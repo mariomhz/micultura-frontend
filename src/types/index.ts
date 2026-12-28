@@ -22,14 +22,18 @@ export interface Event {
   titulo: string;
   descripcion: string;
   fecha: string;          // YYYY-MM-DD
+  fechaFin?: string | null; // last day of exhibitions and runs; null = single day
   hora: string | null;    // HH:mm — nullable in entity
   ubicacion: string;
   latitud: number | null;
   longitud: number | null;
   categoria: Category;    // always populated (EAGER fetch, no categoriaId)
   imagenUrl: string | null;
-  precio: number;
+  precio: number | null;  // 0 = free, null = not published
   enlaceCompra: string | null;
+  agotado?: boolean;
+  fuente?: string | null;     // official source, null for own events
+  enlaceInfo?: string | null; // official page
 }
 
 // ── API envelope types ─────────────────────────────────────────────────────
