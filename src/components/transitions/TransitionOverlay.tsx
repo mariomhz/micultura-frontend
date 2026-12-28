@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useState } from "react";
+import { useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 
@@ -14,7 +14,6 @@ export default function TransitionOverlay() {
   const overlayRef = useRef<HTMLDivElement>(null);
   const pathname = usePathname();
   const isFirstRender = useRef(true);
-  const [displayed, setDisplayed] = useState(false);
 
   useEffect(() => {
     if (isFirstRender.current) {
@@ -22,12 +21,14 @@ export default function TransitionOverlay() {
       return;
     }
 
-    if (!overlayRef.current) return;
+    const overlay = overlayRef.current;
+    if (!overlay) return;
 
-    setDisplayed(true);
-
+    gsap.set(overlay, { display: "block" });
     const tl = gsap.timeline({
-      onComplete: () => setDisplayed(false),
+      onComplete: () => {
+        gsap.set(overlay, { display: "none" });
+      },
     });
 
     tl.fromTo(
@@ -50,7 +51,7 @@ export default function TransitionOverlay() {
     <div
       ref={overlayRef}
       aria-hidden
-      style={{ display: displayed ? "block" : "none" }}
+      style={{ display: "none" }}
       className="fixed inset-0 z-50 bg-foreground pointer-events-none"
     />
   );

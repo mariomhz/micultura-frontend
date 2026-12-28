@@ -1,5 +1,6 @@
 "use client";
 
+import L from "leaflet";
 import { MapContainer, TileLayer } from "react-leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "leaflet/dist/leaflet.css";
@@ -31,7 +32,6 @@ export default function EventMap() {
       <MarkerClusterGroup
         chunkedLoading
         iconCreateFunction={(cluster: { getChildCount: () => number }) => {
-          const L = require("leaflet");
           const count = cluster.getChildCount();
           return L.divIcon({
             className: "",

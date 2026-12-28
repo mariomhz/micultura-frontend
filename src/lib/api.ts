@@ -67,7 +67,10 @@ export async function apiFetch(path: string, options: RequestInit = {}): Promise
   if (!newToken) {
     clearAccessToken();
     if (typeof window !== "undefined") {
-      window.location.href = "/login";
+      const next = window.location.pathname + window.location.search;
+      // Outside React there is no router, and a full reload also resets AuthContext.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+      window.location.href = `/login?next=${encodeURIComponent(next)}`;
     }
     return response;
   }

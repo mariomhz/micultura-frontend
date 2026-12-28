@@ -25,7 +25,7 @@ export default function Navbar() {
         <div className="flex items-center justify-between h-14">
 
           {/* ── Logo ── */}
-          <a href="/" className="flex items-center gap-2 shrink-0">
+          <Link href="/" className="flex items-center gap-2 shrink-0">
             <span className="font-heading text-xl font-bold tracking-tight leading-none">
               MiCultura
             </span>
@@ -35,7 +35,7 @@ export default function Navbar() {
             >
               Tenerife
             </span>
-          </a>
+          </Link>
 
           {/* ── Desktop links ── */}
           <nav className="hidden sm:flex items-center gap-6 font-body text-sm font-semibold">

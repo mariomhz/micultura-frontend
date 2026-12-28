@@ -79,7 +79,7 @@ export function EventCard({ event }: EventCardProps) {
         {/* Date */}
         <p className="text-sm font-bold text-neo-black flex items-center gap-1">
           <span aria-hidden>📅</span>
-          {formatDate(event.fecha)} · {event.hora}
+          {formatDate(event.fecha)}{event.hora && ` · ${event.hora}`}
         </p>
 
         {/* Location */}

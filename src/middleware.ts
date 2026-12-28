@@ -24,7 +24,10 @@ function redirectToLogin(request: NextRequest): NextResponse {
 
 export async function middleware(request: NextRequest): Promise<NextResponse> {
   const token = request.cookies.get(ACCESS_COOKIE)?.value;
-  if (!token) return redirectToLogin(request);
+  // The access cookie disappears after 15 minutes, while the refresh cookie
+  // lives on the API's domain and is invisible here. Let the page load: it
+  // restores the session, or redirects to /login itself. It holds no data.
+  if (!token) return NextResponse.next();
 
   // Dev fallback when JWT_SECRET is unset: just check the cookie is there.
   // Backend will reject any bad token on the next API call anyway. Prod

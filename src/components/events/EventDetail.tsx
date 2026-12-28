@@ -6,6 +6,7 @@ import dynamic from "next/dynamic";
 import gsap from "gsap";
 import type { Event } from "@/types";
 import { getCategoryColor, formatPrice } from "@/lib/categoryColors";
+import { isSnapshotId } from "@/lib/fallbackData";
 import TicketSelector from "./TicketSelector";
 import ShareButtons from "./ShareButtons";
 import SaveEventButton from "./SaveEventButton";
@@ -118,7 +119,7 @@ export default function EventDetail({ event }: EventDetailProps) {
         <div ref={heroRef} className="absolute inset-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={event.imagenUrl ?? ""}
+            src={event.imagenUrl || `https://picsum.photos/seed/event-${event.id}/800/450`}
             alt={event.titulo}
             className="w-full h-full object-cover"
           />
@@ -162,7 +163,7 @@ export default function EventDetail({ event }: EventDetailProps) {
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                 <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
-              {event.hora}
+              {event.hora ?? "Hora por confirmar"}
             </span>
             <span className="flex items-center gap-1.5">
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -182,7 +183,8 @@ export default function EventDetail({ event }: EventDetailProps) {
             >
               {price}
             </span>
-            <SaveEventButton eventoId={event.id} />
+            {/* Snapshot events do not exist in the database, so they cannot be saved */}
+            {!isSnapshotId(event.id) && <SaveEventButton eventoId={event.id} />}
           </div>
         </div>
       </div>
@@ -241,7 +243,11 @@ export default function EventDetail({ event }: EventDetailProps) {
                   <div>
                     <p className="font-body font-bold text-sm">{event.ubicacion}</p>
                     <a
-                      href={`https://www.google.com/maps/search/?api=1&query=${event.latitud},${event.longitud}`}
+                      href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                        event.latitud != null && event.longitud != null
+                          ? `${event.latitud},${event.longitud}`
+                          : event.ubicacion
+                      )}`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="font-body text-xs underline hover:opacity-70"

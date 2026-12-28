@@ -24,15 +24,12 @@ interface SnapshotEvent {
 const categories: Category[] = snapshot.categories;
 const rawEvents = snapshot.events as SnapshotEvent[];
 
-let fallbackActive = false;
-
-/** True once any request has been served from the snapshot. */
-export function isFallbackActive(): boolean {
-  return fallbackActive;
-}
-
-export function markFallbackActive(): void {
-  fallbackActive = true;
+/**
+ * Snapshot events carry negative ids. The live database assigns its own ids,
+ * so reusing the snapshot's would make a cached card open a different event.
+ */
+export function isSnapshotId(id: number): boolean {
+  return id < 0;
 }
 
 function startOfToday(): Date {
@@ -54,7 +51,7 @@ function hydrate(raw: SnapshotEvent): Event {
     categories.find((c) => c.id === raw.categoriaId) ?? categories[0];
 
   return {
-    id: raw.id,
+    id: -raw.id,
     titulo: raw.titulo,
     descripcion: raw.descripcion,
     fecha: toIsoDate(date),
@@ -70,13 +67,11 @@ function hydrate(raw: SnapshotEvent): Event {
 }
 
 export function fallbackCategories(): Category[] {
-  markFallbackActive();
   return categories;
 }
 
 export function fallbackEventById(id: number): Event | null {
-  markFallbackActive();
-  const raw = rawEvents.find((e) => e.id === id);
+  const raw = rawEvents.find((e) => -e.id === id);
   return raw ? hydrate(raw) : null;
 }
 
@@ -88,8 +83,6 @@ export function fallbackEventById(id: number): Event | null {
 export function fallbackEvents(
   params: EventsParams = {}
 ): PaginatedResponse<Event> {
-  markFallbackActive();
-
   const today = toIsoDate(startOfToday());
   const search = params.search?.trim().toLowerCase();
 

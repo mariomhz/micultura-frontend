@@ -2,7 +2,6 @@
 
 import { useRef, useEffect } from "react";
 import { usePathname } from "next/navigation";
-import gsap from "gsap";
 import {
   createEnterTimeline,
   type TransitionType,

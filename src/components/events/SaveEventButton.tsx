@@ -23,11 +23,7 @@ export default function SaveEventButton({ eventoId }: Props) {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    if (authLoading) return;
-    if (!isAuthenticated) {
-      setSaved(false);
-      return;
-    }
+    if (authLoading || !isAuthenticated) return;
     let cancelled = false;
     isEventSaved(eventoId)
       .then((s) => {
@@ -69,7 +65,7 @@ export default function SaveEventButton({ eventoId }: Props) {
     }
   }
 
-  const isOn = saved === true;
+  const isOn = isAuthenticated && saved === true;
   const label = isOn ? "Guardado" : "Guardar";
 
   return (

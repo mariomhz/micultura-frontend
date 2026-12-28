@@ -18,6 +18,8 @@ interface AuthContextType {
   isAuthenticated: boolean;
   login: (token: string, user: AuthUser) => void;
   logout: () => Promise<void>;
+  /** Get a new token so the session reflects edited profile data. */
+  refreshSession: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -26,7 +28,11 @@ function decodeTokenPayload(token: string): AuthUser | null {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
-    const payload = JSON.parse(atob(parts[1]));
+    // JWT segments are base64url-encoded UTF-8; atob alone rejects "-" and "_"
+    // and garbles accented names.
+    const binary = atob(parts[1].replace(/-/g, "+").replace(/_/g, "/"));
+    const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+    const payload = JSON.parse(new TextDecoder().decode(bytes));
     if (typeof payload.exp === "number" && payload.exp * 1000 < Date.now()) {
       return null;
     }
@@ -55,7 +61,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (decoded) {
         if (!cancelled) setUser(decoded);
       } else {
-        const refreshed = await refreshRequest();
+        // Offline counts as "no session"; it must not leave isLoading stuck.
+        const refreshed = await refreshRequest().catch(() => null);
         if (!cancelled && refreshed) {
           setAccessToken(refreshed.token);
           setUser(refreshed.user);
@@ -84,6 +91,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     router.push("/login");
   }, [router]);
 
+  const refreshSession = useCallback(async () => {
+    const refreshed = await refreshRequest().catch(() => null);
+    if (refreshed) login(refreshed.token, refreshed.user);
+  }, [login]);
+
   return (
     <AuthContext.Provider
       value={{
@@ -92,6 +104,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isAuthenticated: !!user,
         login,
         logout,
+        refreshSession,
       }}
     >
       {children}

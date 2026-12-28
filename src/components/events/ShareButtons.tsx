@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import type { Event } from "@/types";
+
+const noSubscription = () => () => {};
 
 interface ShareButtonsProps {
   event: Event;
@@ -58,7 +60,13 @@ export default function ShareButtons({ event }: ShareButtonsProps) {
     }
   }
 
-  const canNativeShare = typeof navigator !== "undefined" && !!navigator.share;
+  // Browser-only feature: render as unsupported on the server and during
+  // hydration so both HTML versions match.
+  const canNativeShare = useSyncExternalStore(
+    noSubscription,
+    () => !!navigator.share,
+    () => false
+  );
 
   return (
     <div className="flex flex-col gap-3">

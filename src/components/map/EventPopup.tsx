@@ -15,7 +15,7 @@ export default function EventPopup({ event }: EventPopupProps) {
     <div className="p-3 min-w-[200px]">
       <h4 className="font-bold text-sm leading-tight mb-1">{event.titulo}</h4>
       <p className="text-xs text-neo-gray mb-1">
-        {event.fecha} &middot; {event.hora}
+        {event.fecha}{event.hora && ` · ${event.hora}`}
       </p>
       <span
         className="neo-tag text-[10px] mb-2 inline-block"

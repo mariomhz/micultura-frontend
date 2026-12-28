@@ -41,6 +41,8 @@ export function EventCatalog() {
     fechaHasta:  filters.dateTo   || undefined,
     precioMin:   priceParams.precioMin,
     precioMax:   priceParams.precioMax,
+    // There is no pager, so ask for the backend maximum instead of its default 20.
+    size:        100,
   });
 
   const { categories, loading: catsLoading } = useCategories();

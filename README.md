@@ -81,7 +81,7 @@ src/
 1. **Login** (`POST /api/auth/login`) — backend returns the access token in the body and sets `mc_refresh` as an HttpOnly cookie.
 2. The auth context stores the access token in a non-HttpOnly cookie `mc_access` (so the Edge middleware can read it) plus in-memory.
 3. **`apiFetch`** in `lib/api.ts` attaches `Authorization: Bearer <token>`. On a 401 it calls `/api/auth/refresh` (browser sends `mc_refresh` automatically), updates the access token, and retries the original request once. Concurrent 401s share a single refresh promise.
-4. **Middleware** (`src/middleware.ts`) verifies the JWT signature with `jose` on every request matching `/profile/**`. Redirects to `/login` on missing/invalid token.
+4. **Middleware** (`src/middleware.ts`) verifies the JWT signature with `jose` on every request matching `/profile/**`. Redirects to `/login` on an invalid token. A missing (expired) one is let through so the page can restore the session from the refresh cookie, or redirect itself.
 
 ---
 

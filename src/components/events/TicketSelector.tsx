@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import type { Event } from "@/types";
-import { getCategoryColor, formatPrice } from "@/lib/categoryColors";
+import { getCategoryColor } from "@/lib/categoryColors";
 
 interface TicketSelectorProps {
   event: Event;
@@ -115,9 +115,11 @@ export default function TicketSelector({ event }: TicketSelectorProps) {
         </button>
       ) : (
         <div className="neo-card bg-neo-cream p-4 text-center hover:transform-none hover:shadow-[var(--neo-shadow)]">
-          <p className="font-bold text-sm font-body">Entrada libre</p>
+          <p className="font-bold text-sm font-body">{isFree ? "Entrada libre" : "Venta online no disponible"}</p>
           <p className="text-xs text-neo-gray mt-1 font-body">
-            No necesitas reservar, solo preséntate en el evento
+            {isFree
+              ? "No necesitas reservar, solo preséntate en el evento"
+              : "Consulta con el organizador cómo comprar tu entrada"}
           </p>
         </div>
       )}

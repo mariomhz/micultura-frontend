@@ -18,7 +18,7 @@ interface EventGridProps {
 
 export function EventGrid({ events, loading = false, onClearFilters }: EventGridProps) {
   const { containerRef } = useGSAP(
-    () => {
+    (_ctx, container) => {
       if (loading || events.length === 0) return;
 
       gsap.from(".event-card-item", {
@@ -28,7 +28,7 @@ export function EventGrid({ events, loading = false, onClearFilters }: EventGrid
         stagger: 0.09,
         ease: "power3.out",
         scrollTrigger: {
-          trigger: containerRef.current,
+          trigger: container,
           start: "top 82%",
           once: true,
         },

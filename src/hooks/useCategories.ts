@@ -11,18 +11,15 @@ interface UseCategoriesResult {
   usingMock: boolean;
 }
 
+const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+
 export function useCategories(): UseCategoriesResult {
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [usingMock, setUsingMock] = useState(false);
+  const [categories, setCategories] = useState<Category[]>(USE_MOCKS ? mockCategories : []);
+  const [loading, setLoading] = useState(!USE_MOCKS);
+  const [usingMock, setUsingMock] = useState(USE_MOCKS);
 
   useEffect(() => {
-    if (process.env.NEXT_PUBLIC_USE_MOCKS === "true") {
-      setCategories(mockCategories);
-      setUsingMock(true);
-      setLoading(false);
-      return;
-    }
+    if (USE_MOCKS) return;
 
     categoriesService
       .getAll()

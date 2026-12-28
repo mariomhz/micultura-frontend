@@ -12,7 +12,7 @@ import gsap from "gsap";
  *   // Attach containerRef to a wrapper element
  *   // Use contextSafe() to create event-driven animations
  */
-export function useGSAP(callback?: (ctx: gsap.Context) => void, deps: unknown[] = []) {
+export function useGSAP(callback?: (ctx: gsap.Context, container: HTMLDivElement | null) => void, deps: unknown[] = []) {
   const containerRef = useRef<HTMLDivElement>(null);
   const ctxRef = useRef<gsap.Context | null>(null);
 
@@ -22,7 +22,7 @@ export function useGSAP(callback?: (ctx: gsap.Context) => void, deps: unknown[] 
     // (visible in production as "Cannot access 't' before initialization").
     // GSAP passes the context as `self` to the callback for exactly this case.
     const ctx = gsap.context((self) => {
-      callback?.(self);
+      callback?.(self, containerRef.current);
     }, containerRef);
 
     ctxRef.current = ctx;

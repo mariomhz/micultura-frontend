@@ -3,8 +3,15 @@
 import { useState, useEffect } from "react";
 import type { Event } from "@/types";
 import { eventsService, type EventsParams } from "@/services/events.service";
-import { isFallbackActive } from "@/lib/fallbackData";
 import { mockEvents } from "@/mocks/events";
+
+// Explicit mock mode: set NEXT_PUBLIC_USE_MOCKS=true in .env.local
+const USE_MOCKS = process.env.NEXT_PUBLIC_USE_MOCKS === "true";
+
+// While showing the snapshot, keep asking for the live catalogue: a sleeping
+// server takes a minute or two to wake. Give up after about five minutes.
+const RETRY_DELAY_MS = 15_000;
+const MAX_RETRIES = 12;
 
 interface UseEventsResult {
   events: Event[];
@@ -13,55 +20,70 @@ interface UseEventsResult {
   usingMock: boolean;
 }
 
+interface LoadedEvents {
+  /** Params this result belongs to; a mismatch means a newer load is running. */
+  key: string | null;
+  events: Event[];
+  error: string | null;
+  usingMock: boolean;
+}
+
+const NOT_LOADED: LoadedEvents = { key: null, events: [], error: null, usingMock: false };
+
 export function useEvents(params: EventsParams = {}): UseEventsResult {
-  const [events, setEvents]     = useState<Event[]>([]);
-  const [loading, setLoading]   = useState(true);
-  const [error, setError]       = useState<string | null>(null);
-  const [usingMock, setUsingMock] = useState(false);
+  const [result, setResult] = useState<LoadedEvents>(NOT_LOADED);
 
   // Stringify so the effect only re-runs when values actually change
   const key = JSON.stringify(params);
 
   useEffect(() => {
+    if (USE_MOCKS) return;
+
     let cancelled = false;
+    let retryTimer: ReturnType<typeof setTimeout> | undefined;
 
-    setLoading(true);
-    setError(null);
-    setUsingMock(false);
-
-    // Explicit mock mode — set NEXT_PUBLIC_USE_MOCKS=true in .env.local
-    if (process.env.NEXT_PUBLIC_USE_MOCKS === "true") {
-      const filtered =
-        params.category != null
-          ? mockEvents.filter((e) => e.categoria.id === params.category)
-          : mockEvents;
-      setEvents(filtered);
-      setUsingMock(true);
-      setLoading(false);
-      return;
-    }
-
-    eventsService
-      .getAll(params)
-      .then((data) => {
-        if (cancelled) return;
-        setEvents(data.content ?? []);
-        setLoading(false);
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return;
-        const msg =
-          err instanceof Error ? err.message : "Error al cargar los eventos";
-        setError(msg);
-        setEvents([]);
-        setLoading(false);
-      });
+    const load = (attempt: number) => {
+      eventsService
+        .getAll(JSON.parse(key) as EventsParams)
+        .then((data) => {
+          if (cancelled) return;
+          const fromSnapshot = data.fromSnapshot === true;
+          // Later snapshot results are identical; don't re-render for them.
+          if (!fromSnapshot || attempt === 0) {
+            setResult({ key, events: data.content ?? [], error: null, usingMock: fromSnapshot });
+          }
+          if (fromSnapshot && attempt < MAX_RETRIES) {
+            retryTimer = setTimeout(() => load(attempt + 1), RETRY_DELAY_MS);
+          }
+        })
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          const error =
+            err instanceof Error ? err.message : "Error al cargar los eventos";
+          setResult({ key, events: [], error, usingMock: false });
+        });
+    };
+    load(0);
 
     return () => {
       cancelled = true;
+      clearTimeout(retryTimer);
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  return { events, loading, error, usingMock };
+  if (USE_MOCKS) {
+    const events =
+      params.category != null
+        ? mockEvents.filter((e) => e.categoria.id === params.category)
+        : mockEvents;
+    return { events, loading: false, error: null, usingMock: true };
+  }
+
+  const loading = result.key !== key;
+  return {
+    events: result.events,
+    loading,
+    error: loading ? null : result.error,
+    usingMock: !loading && result.usingMock,
+  };
 }

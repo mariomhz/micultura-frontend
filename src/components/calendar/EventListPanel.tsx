@@ -48,7 +48,7 @@ export default function EventListPanel({ date, events, onClose }: EventListPanel
                   <div className="min-w-0">
                     <p className="font-bold text-sm leading-tight">{event.titulo}</p>
                     <p className="text-xs text-neo-gray mt-1">
-                      {event.hora} &middot; {event.ubicacion}
+                      {event.hora && `${event.hora} · `}{event.ubicacion}
                     </p>
                     <span
                       className="neo-tag mt-2 text-[10px]"

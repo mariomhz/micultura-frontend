@@ -6,7 +6,7 @@
 // DELETE /api/events/{id}     (admin)
 
 import { apiFetch, apiFetchWithTimeout } from "@/lib/api";
-import { fallbackEventById, fallbackEvents } from "@/lib/fallbackData";
+import { fallbackEvents } from "@/lib/fallbackData";
 import type { Event, PaginatedResponse } from "@/types";
 
 export type CreateEventPayload = Omit<Event, "id" | "categoria">;
@@ -24,13 +24,18 @@ export interface EventsParams {
   sort?:       string;
 }
 
+export interface EventsPage extends PaginatedResponse<Event> {
+  /** True when the API was unreachable and this is the bundled snapshot. */
+  fromSnapshot?: boolean;
+}
+
 async function jsonOrThrow<T>(response: Response): Promise<T> {
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return (await response.json()) as T;
 }
 
 export const eventsService = {
-  getAll: async (params: EventsParams = {}): Promise<PaginatedResponse<Event>> => {
+  getAll: async (params: EventsParams = {}): Promise<EventsPage> => {
     const qs = new URLSearchParams();
     if (params.category  != null)  qs.set("category",   String(params.category));
     if (params.search?.trim())     qs.set("search",      params.search!.trim());
@@ -42,9 +47,18 @@ export const eventsService = {
     if (params.size      != null)  qs.set("size",        String(params.size));
     if (params.sort)               qs.set("sort",        params.sort);
     const query = qs.toString();
-    return jsonOrThrow<PaginatedResponse<Event>>(
-      await apiFetch(`/api/events${query ? `?${query}` : ""}`)
-    );
+
+    let response: Response;
+    try {
+      response = await apiFetchWithTimeout(`/api/events${query ? `?${query}` : ""}`);
+    } catch {
+      // Network error or timeout: the server is down or still waking up.
+      return { ...fallbackEvents(params), fromSnapshot: true };
+    }
+    if (response.status >= 500) {
+      return { ...fallbackEvents(params), fromSnapshot: true };
+    }
+    return jsonOrThrow<PaginatedResponse<Event>>(response);
   },
 
   getById: async (id: number): Promise<Event> =>

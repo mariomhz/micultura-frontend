@@ -11,7 +11,7 @@ import SavedEventsList from "@/components/profile/SavedEventsList";
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { isAuthenticated, isLoading: authLoading, logout } = useAuth();
+  const { isAuthenticated, isLoading: authLoading, logout, refreshSession } = useAuth();
   const [profile, setProfile] = useState<MeResponse | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
@@ -37,6 +37,11 @@ export default function ProfilePage() {
       cancelled = true;
     };
   }, [authLoading, isAuthenticated, router]);
+
+  function handleUpdated(next: MeResponse) {
+    setProfile(next);
+    void refreshSession(); // name and email also live in the token
+  }
 
   if (authLoading || loading) {
     return (
@@ -85,7 +90,7 @@ export default function ProfilePage() {
           <h2 className="font-heading text-sm font-bold uppercase tracking-wider text-neo-gray mb-3">
             Mis datos
           </h2>
-          <ProfileEditForm profile={profile} onUpdated={setProfile} />
+          <ProfileEditForm profile={profile} onUpdated={handleUpdated} />
         </section>
 
         <section className="mb-10">
