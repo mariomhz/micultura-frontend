@@ -1,40 +1,36 @@
-import Link from "next/link";
+export const metadata = { title: "Sobre Alisio", description: "De dónde salen los eventos de Alisio y cómo se actualizan." };
+
+const SOURCES = [
+  { name: "Auditorio de Tenerife", url: "https://www.auditoriodetenerife.com/es/", text: "Música, ópera, danza y teatro." },
+  { name: "TEA Tenerife Espacio de las Artes", url: "https://teatenerife.es/actividades", text: "Exposiciones, cine y actividades." },
+  { name: "Cabildo de Tenerife", url: "https://datos.tenerife.es", text: "Pruebas deportivas abiertas al público. Datos abiertos con licencia CC BY." },
+];
 
 export default function AboutPage() {
   return (
-    <main className="mx-auto max-w-3xl px-6 py-12">
-      <nav className="mb-8 flex gap-4 text-sm">
-        <Link href="/" className="underline hover:opacity-70">
-          Home
-        </Link>
-        <Link href="/work" className="underline hover:opacity-70">
-          Work
-        </Link>
-        <Link href="/contact" className="underline hover:opacity-70">
-          Contact
-        </Link>
-      </nav>
-
-      <h1 className="text-4xl font-bold tracking-tight">About</h1>
-      <p className="mt-4 text-lg text-zinc-500">
-        This is a demo page showcasing page transitions powered by GSAP and
-        Next.js App Router.
+    <main id="contenido" className="wrap page about">
+      <h1>Sobre Alisio</h1>
+      <p className="lead">
+        Los alisios son los vientos que dan forma al clima de Tenerife. Alisio reúne en un solo sitio lo que ocurre en la isla.
       </p>
-
-      <section className="mt-12 space-y-6">
-        <h2 className="text-2xl font-semibold">How It Works</h2>
+      <section>
+        <h2>De dónde salen los eventos</h2>
+        <ul className="rows">
+          {SOURCES.map((s) => (
+            <li key={s.name}>
+              <a className="link" href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>
+              <p className="soft">{s.text}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section>
+        <h2>Antes de ir</h2>
         <p>
-          Each route change triggers a smooth fade-and-slide animation. The
-          transition is handled by a <code>template.tsx</code> file that wraps
-          every page in a <code>PageTransition</code> component. Because{" "}
-          <code>template.tsx</code> re-mounts on navigation, the enter animation
-          fires automatically.
+          La agenda se actualiza a diario, pero una fecha puede cambiar. Cada evento enlaza a su página oficial, que siempre
+          tiene la última palabra. Si la organización no publica el precio, lo decimos en lugar de adivinarlo.
         </p>
-        <p>
-          Meanwhile, a persistent <code>TransitionOverlay</code> in the root
-          layout provides a color-wipe effect that plays independently of the
-          page content animation.
-        </p>
+        <p>Alisio no vende entradas ni está afiliado a estos espacios. Las imágenes son composiciones generadas para cada evento.</p>
       </section>
     </main>
   );

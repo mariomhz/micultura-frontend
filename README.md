@@ -1,6 +1,6 @@
-# MiCultura Frontend
+# Alisio Frontend
 
-Next.js (App Router) SPA for **MiCultura**, a platform that lists cultural events across Tenerife. Consumes the [backend REST API](https://github.com/SomosDeWeb/pi-25-26-backend-opal).
+Next.js (App Router) app for **Alisio** (formerly MiCultura), a guide to what is on in Tenerife. Consumes the [backend REST API](https://github.com/SomosDeWeb/pi-25-26-backend-opal).
 
 ---
 
@@ -8,9 +8,9 @@ Next.js (App Router) SPA for **MiCultura**, a platform that lists cultural event
 
 - **Next.js 16** (App Router, Turbopack) on **React 19**
 - **TypeScript** strict mode
-- **Tailwind CSS 4** + custom neo-brutalism design system
-- **GSAP** for entrance/transition animations
-- **React Leaflet** + **react-leaflet-cluster** for the events map
+- One plain stylesheet (`app/globals.css`), light and dark
+- **WebGL** shader (`lib/wind.ts`) that generates the artwork of the site and of each event
+- **React Leaflet** for the events map
 - **FullCalendar** for the calendar view
 - **jose** for JWT verification in middleware (Edge runtime)
 - **sonner** for toast notifications
@@ -40,7 +40,6 @@ The dev server listens on `http://localhost:3000`.
 | Variable                  | Where it runs       | Notes |
 |---------------------------|---------------------|-------|
 | `NEXT_PUBLIC_API_URL`     | client + server     | Backend base URL. No trailing slash. |
-| `NEXT_PUBLIC_USE_MOCKS`   | client              | `true` swaps the events/categories hooks to in-memory mocks (dev convenience). |
 | `NEXT_PUBLIC_MAP_API_KEY` | client              | Reserved — Leaflet uses OpenStreetMap tiles by default and needs no key. |
 | `JWT_SECRET`              | **server-only**     | Must equal the backend's `APP_JWT_SECRET` byte for byte. Middleware crashes at boot in production without it. |
 
@@ -66,11 +65,10 @@ src/
 ├── app/             # App Router routes (events, login, profile, etc.)
 ├── components/      # Reusable UI (events, calendar, map, layout, auth)
 ├── context/         # React context providers (auth, etc.)
-├── hooks/           # useEvents, useCategories, etc. — talk to the API or mocks
-├── lib/savedCatalogue*   # Last real catalogue, served by /catalogo while the API sleeps
+├── lib/catalogue.ts # Shared event list: live, or the saved copy while the API sleeps
+├── lib/savedCatalogue.server.ts  # That copy, served by /catalogo
 ├── lib/             # apiFetch (with refresh-token rotation), accessToken helpers
 ├── middleware.ts    # Edge middleware: verifies JWT on /profile/** routes
-├── mocks/           # Dev-only mock data (lazy-imported, excluded from prod)
 ├── services/        # auth.ts and other service-layer wrappers
 └── types/           # Shared TypeScript types — matches backend DTOs
 ```
@@ -95,7 +93,6 @@ src/
    | Key                     | Value                                          |
    |-------------------------|------------------------------------------------|
    | `NEXT_PUBLIC_API_URL`   | `https://<your-render-service>.onrender.com`   |
-   | `NEXT_PUBLIC_USE_MOCKS` | `false`                                        |
    | `JWT_SECRET`            | Same value as the backend's `APP_JWT_SECRET`   |
 
 4. Deploy. The first deploy gives you a `https://<project>.vercel.app` URL.

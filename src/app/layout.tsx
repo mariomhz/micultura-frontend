@@ -1,42 +1,30 @@
-import type { Metadata } from "next";
-import { Roboto_Mono, Space_Grotesk } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Montserrat, Roboto_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import Footer from "@/components/layout/Footer";
+import Header from "@/components/layout/Header";
 import { AuthProvider } from "@/context/AuthContext";
-import AISearchButton from "@/components/ai-search/AISearchButton";
 import "./globals.css";
 
-const robotoMono = Roboto_Mono({
-  variable: "--font-roboto-mono",
-  subsets: ["latin"],
-  weight: ["400", "700"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-});
+const montserrat = Montserrat({ variable: "--font-montserrat", subsets: ["latin"], weight: ["300", "400", "500"] });
+const robotoMono = Roboto_Mono({ variable: "--font-roboto-mono", subsets: ["latin"], weight: ["400"] });
 
 export const metadata: Metadata = {
-  title: "MiCultura — Eventos Culturales de Tenerife",
-  description:
-    "Descubre y explora eventos culturales en Tenerife: festivales, conciertos, exposiciones, talleres y mucho más.",
+  title: { default: "Alisio · Qué hacer en Tenerife", template: "%s · Alisio" },
+  description: "Conciertos, teatro, cine, arte y deporte en Tenerife, directamente de quienes los organizan.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export const viewport: Viewport = { colorScheme: "light dark" };
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="es">
-      <body
-        className={`${robotoMono.variable} ${spaceGrotesk.variable} antialiased`}
-      >
+    <html lang="es" className={`${montserrat.variable} ${robotoMono.variable}`} data-scroll-behavior="smooth">
+      <body>
         <AuthProvider>
+          <Header />
           {children}
-          <AISearchButton />
-          <Toaster richColors position="top-right" />
+          <Footer />
+          <Toaster theme="system" position="bottom-right" />
         </AuthProvider>
       </body>
     </html>

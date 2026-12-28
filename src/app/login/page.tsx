@@ -1,15 +1,9 @@
 import { Suspense } from "react";
-import PageLoadWrapper from "@/components/animations/PageLoadWrapper";
+import AuthShell from "@/components/auth/AuthShell";
 import LoginForm from "@/components/auth/LoginForm";
 
+export const metadata = { title: "Entrar" };
+
 export default function LoginPage() {
-  return (
-    <PageLoadWrapper>
-      <main className="min-h-screen flex items-center justify-center px-6 py-12">
-        <Suspense>
-          <LoginForm />
-        </Suspense>
-      </main>
-    </PageLoadWrapper>
-  );
+  return <AuthShell title="Entrar"><Suspense><LoginForm /></Suspense></AuthShell>;
 }

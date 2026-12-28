@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import EventDetail from "@/components/events/EventDetail";
+import { displayTitle } from "@/lib/eventText";
 import { savedCatalogue } from "@/lib/savedCatalogue.server";
 import type { Event } from "@/types";
 
@@ -18,12 +19,6 @@ interface EventPageProps {
 const fetchEvent = cache(async (id: string): Promise<Event | null> => {
   const numericId = parseInt(id, 10);
   if (isNaN(numericId)) return null;
-
-  // Explicit mock mode, matching useEvents.
-  if (process.env.NEXT_PUBLIC_USE_MOCKS === "true") {
-    const { mockEvents } = await import("@/mocks/events");
-    return mockEvents.find((e) => e.id === numericId) ?? null;
-  }
 
   const apiUrl = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8080";
   try {
@@ -48,12 +43,12 @@ export async function generateMetadata({ params }: EventPageProps) {
   try {
     event = await fetchEvent(id);
   } catch {
-    return { title: "MiCultura" }; // the page itself reports the failure
+    return {}; // the page itself reports the failure
   }
-  if (!event) return { title: "Evento no encontrado — MiCultura" };
+  if (!event) return { title: "Evento no encontrado" };
 
   return {
-    title: `${event.titulo} — MiCultura`,
+    title: displayTitle(event.titulo),
     description: event.descripcion,
   };
 }

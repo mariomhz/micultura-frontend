@@ -1,79 +1,66 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
-import type { DateClickArg } from "@fullcalendar/interaction";
-import type { EventClickArg } from "@fullcalendar/core";
-import { useRouter } from "next/navigation";
-import { useEvents } from "@/hooks/useEvents";
-import { getCategoryColor } from "@/lib/categoryColors";
-import { dayAfter, isOnDay, lastDay } from "@/lib/eventDates";
-import type { Event } from "@/types";
-import EventListPanel from "./EventListPanel";
+import CatalogueStatus from "@/components/events/CatalogueStatus";
+import EventRow from "@/components/events/EventRow";
+import { useCatalogue } from "@/lib/catalogue";
+import { dayAfter, isOnDay, lastDay, toDate, toIsoDate } from "@/lib/eventDates";
+import { displayTitle } from "@/lib/eventText";
+import { paletteOf } from "@/lib/palette";
 
 export default function EventCalendar() {
   const router = useRouter();
-  // Pull the full catalog so every month renders pins, not just the next ~20
-  // chronological events the default page size returns.
-  const { events } = useEvents({ size: 100 });
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
-  const [panelEvents, setPanelEvents] = useState<Event[]>([]);
-
-  const fcEvents = events.map((e) => ({
-    id: String(e.id),
-    title: e.titulo,
-    start: e.fecha,
-    end: dayAfter(lastDay(e)),
-    allDay: true,
-    backgroundColor: getCategoryColor(e.categoria?.nombre),
-    borderColor: "#1a1a1a",
-    textColor: "#fff",
-  }));
-
-  function handleDateClick(info: DateClickArg) {
-    const dateStr = info.dateStr;
-    setSelectedDate(dateStr);
-    setPanelEvents(events.filter((e) => isOnDay(e, dateStr)));
-  }
-
-  function handleEventClick(info: EventClickArg) {
-    info.jsEvent.preventDefault();
-    router.push(`/events/${info.event.id}`);
-  }
-
-  function handleClosePanel() {
-    setSelectedDate(null);
-    setPanelEvents([]);
-  }
+  const { events } = useCatalogue();
+  const [day, setDay] = useState(() => toIsoDate(new Date()));
+  const onDay = events.filter((event) => isOnDay(event, day));
 
   return (
-    <div>
-      <div className="neo-calendar-wrapper">
+    <>
+      <CatalogueStatus />
+      <div className="calendar">
         <FullCalendar
           plugins={[dayGridPlugin, interactionPlugin]}
           initialView="dayGridMonth"
           locale="es"
-          events={fcEvents}
-          dateClick={handleDateClick}
-          eventClick={handleEventClick}
-          headerToolbar={{
-            left: "prev,next today",
-            center: "title",
-            right: "",
-          }}
+          firstDay={1}
+          headerToolbar={{ left: "title", center: "", right: "today prev,next" }}
           buttonText={{ today: "Hoy" }}
+          buttonHints={{ prev: "Mes anterior", next: "Mes siguiente" }}
+          moreLinkContent={({ num }) => `+${num}`}
           height="auto"
           dayMaxEvents={3}
+          events={events.map((event) => {
+            const { solid } = paletteOf(event.categoria.nombre);
+            return {
+              id: String(event.id),
+              title: displayTitle(event.titulo),
+              start: event.fecha,
+              end: dayAfter(lastDay(event)),
+              allDay: true,
+              backgroundColor: solid,
+              borderColor: solid,
+            };
+          })}
+          dayCellClassNames={({ date }) => (toIsoDate(date) === day ? "chosen" : "")}
+          dateClick={({ dateStr }) => setDay(dateStr)}
+          eventClick={({ event }) => router.push(`/events/${event.id}`)}
         />
       </div>
-
-      <EventListPanel
-        date={selectedDate}
-        events={panelEvents}
-        onClose={handleClosePanel}
-      />
-    </div>
+      <section className="section" aria-live="polite">
+        <div className="section-head">
+          <h2 className="cap">{toDate(day).toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long" })}</h2>
+        </div>
+        {onDay.length > 0 ? (
+          <ul className="rows">{onDay.map((event) => <EventRow key={event.id} event={event} />)}</ul>
+        ) : (
+          <p className="soft">No hay eventos este día.</p>
+        )}
+        <p className="fine">Los eventos de varios días pueden no tener función a diario. Consulta las fechas en su página.</p>
+      </section>
+    </>
   );
 }

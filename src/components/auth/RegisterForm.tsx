@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { validateRegisterForm, type RegisterFormErrors } from "@/lib/validators";
 import { register, type AuthError } from "@/services/auth";
-import { NeoFadeIn } from "@/components/animations/NeoAnimations";
-import Spinner from "@/components/auth/Spinner";
+import Field from "@/components/Field";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -42,100 +41,33 @@ export default function RegisterForm() {
   }
 
   return (
-    <NeoFadeIn>
-      <form
-        onSubmit={handleSubmit}
-        className="neo-card w-full max-w-md mx-auto p-8 space-y-5"
-      >
-        <h2 className="text-2xl font-bold text-center">Crear Cuenta</h2>
-
-        {serverError && (
-          <div className="neo-card bg-red-100 border-red-400 p-3 text-sm text-red-700">
-            {serverError}
-          </div>
-        )}
-
-        <div>
-          <label htmlFor="nombre" className="block text-sm font-semibold mb-1">
-            Nombre
-          </label>
-          <input
-            id="nombre"
-            type="text"
-            className="neo-input w-full"
-            value={nombre}
-            onChange={(e) => setNombre(e.target.value)}
-          />
-          {errors.nombre && (
-            <p className="text-red-600 text-sm mt-1">{errors.nombre}</p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="email" className="block text-sm font-semibold mb-1">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            className="neo-input w-full"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          {errors.email && (
-            <p className="text-red-600 text-sm mt-1">{errors.email}</p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="password" className="block text-sm font-semibold mb-1">
-            Contraseña
-          </label>
-          <input
-            id="password"
-            type="password"
-            className="neo-input w-full"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          {errors.password && (
-            <p className="text-red-600 text-sm mt-1">{errors.password}</p>
-          )}
-        </div>
-
-        <div>
-          <label htmlFor="confirm" className="block text-sm font-semibold mb-1">
-            Confirmar Contraseña
-          </label>
-          <input
-            id="confirm"
-            type="password"
-            className="neo-input w-full"
-            value={confirm}
-            onChange={(e) => setConfirm(e.target.value)}
-          />
-          {errors.confirm && (
-            <p className="text-red-600 text-sm mt-1">{errors.confirm}</p>
-          )}
-        </div>
-
-        <button
-          type="submit"
-          disabled={loading}
-          aria-busy={loading}
-          className="neo-btn neo-btn-purple w-full disabled:opacity-50 flex items-center justify-center gap-2"
-        >
-          {loading && <Spinner />}
-          {loading ? "Registrando..." : "Registrarse"}
-        </button>
-
-        <p className="text-center text-sm">
-          ¿Ya tienes cuenta?{" "}
-          <Link href="/login" className="underline font-semibold hover:opacity-70">
-            Iniciar Sesión
-          </Link>
-        </p>
-      </form>
-    </NeoFadeIn>
+    <form onSubmit={handleSubmit} noValidate>
+      {serverError && <p className="error" role="alert">{serverError}</p>}
+      <Field id="nombre" label="Nombre" autoComplete="name" value={nombre} error={errors.nombre} onChange={(e) => setNombre(e.target.value)} />
+      <Field id="email" label="Email" type="email" autoComplete="email" value={email} error={errors.email} onChange={(e) => setEmail(e.target.value)} />
+      <Field
+        id="password"
+        label="Contraseña"
+        type="password"
+        autoComplete="new-password"
+        hint="Mínimo 8 caracteres."
+        value={password}
+        error={errors.password}
+        onChange={(e) => setPassword(e.target.value)}
+      />
+      <Field
+        id="confirm"
+        label="Repetir contraseña"
+        type="password"
+        autoComplete="new-password"
+        value={confirm}
+        error={errors.confirm}
+        onChange={(e) => setConfirm(e.target.value)}
+      />
+      <button type="submit" className="button solid" disabled={loading} aria-busy={loading}>
+        {loading ? "Creando cuenta…" : "Crear cuenta"}
+      </button>
+      <p>¿Ya tienes cuenta? <Link href="/login" className="link">Entrar</Link></p>
+    </form>
   );
 }
