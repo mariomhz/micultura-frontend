@@ -3,6 +3,10 @@ export const metadata = { title: "Sobre Alisio", description: "De dónde salen l
 const SOURCES = [
   { name: "Auditorio de Tenerife", url: "https://www.auditoriodetenerife.com/es/", text: "Música, ópera, danza y teatro." },
   { name: "TEA Tenerife Espacio de las Artes", url: "https://teatenerife.es/actividades", text: "Exposiciones, cine y actividades." },
+  { name: "Teatro Leal", url: "https://www.teatroleal.es/programacion/", text: "Música, humor, teatro y danza en La Laguna." },
+  { name: "Carnaval de Santa Cruz de Tenerife", url: "https://carnavaldetenerife.com/programa-carnaval/", text: "El programa oficial, acto por acto." },
+  { name: "Ayuntamiento de Arona", url: "https://www.arona.org/Agenda", text: "Cultura, fiestas y deporte en el sur de la isla." },
+  { name: "Ayuntamiento de La Orotava", url: "https://www.laorotava.es/es/agenda", text: "Fiestas, cuentos y espectáculos en el norte." },
   { name: "Cabildo de Tenerife", url: "https://datos.tenerife.es", text: "Pruebas deportivas abiertas al público. Datos abiertos con licencia CC BY." },
 ];
 
